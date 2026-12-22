@@ -1,0 +1,150 @@
+/* A página herda a paleta do seletor; o restante do layout pertence ao site. */
+:root[data-tema] {
+  --tema-fundo: #f5f5f3;
+  --tema-texto: #1a191c;
+  --tema-papel: #fefefd;
+  --tema-foco: #c20f33;
+  background-color: var(--tema-fundo);
+  color: var(--tema-texto);
+}
+:root[data-tema=dark] {
+  --tema-fundo: #141416;
+  --tema-texto: #f5f5f3;
+  --tema-papel: #1e1e21;
+  --tema-foco: #ff657e;
+}
+
+.botao-tema {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex: none;
+  width: 112px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  appearance: none;
+  background: var(--tema-papel);
+  box-shadow: 0 1px 3px #0002;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 1023px) {
+  .botao-tema { width: 96px; height: 48px; }
+}
+
+.botao-tema:focus-visible { outline: 3px solid var(--tema-foco); outline-offset: 4px; }
+.botao-tema img, .botao-tema::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.botao-tema::after {
+  content: '';
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #0003, inset 0 2px 5px #0002;
+}
+
+/* O céu é meio botão mais largo: o foco dos raios viaja junto com o Sol. */
+.botao-tema .dia { width: 150%; max-width: none; }
+.botao-tema[aria-pressed=true] .dia { transform: translateX(calc(-100% / 3)); }
+.botao-tema .astro {
+  position: absolute;
+  top: 10%;
+  left: 5%;
+  width: 40%;
+  height: 80%;
+  transform: translateX(125%);
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow: 0 0 10px 2px #fff9, 0 2px 4px #0002;
+}
+.botao-tema .lua { opacity: 0; transform: rotate(18deg); }
+.botao-tema[aria-pressed=true] .astro {
+  transform: translateX(0);
+  box-shadow: 0 0 10px 2px #fff2, 0 2px 4px #0008;
+}
+.botao-tema[aria-pressed=true] :is(.dia, .nuvens, .sol) { opacity: 0; }
+.botao-tema[aria-pressed=true] .lua { opacity: 1; transform: rotate(0); }
+.botao-tema[aria-pressed=true]::after { box-shadow: inset 0 0 0 1px #fff4, inset 0 2px 5px #0005; }
+
+@media (forced-colors: active) {
+  .botao-tema { background: ButtonFace; outline: 2px solid ButtonText; outline-offset: -2px; }
+  .botao-tema img { display: none; }
+  .botao-tema[aria-pressed] .astro { forced-color-adjust: none; background: ButtonText; box-shadow: none; }
+  .botao-tema:focus-visible { outline: 3px solid Highlight; outline-offset: 4px; }
+}
+
+@property --fase-tema {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+@property --tinta-tema {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: black;
+}
+
+@media (forced-colors: none) {
+  .botao-tema {
+    --tema-deslize: 560ms cubic-bezier(.35, .05, .16, 1);
+    --tema-ceu: 500ms ease-in-out;
+    transition: scale 150ms cubic-bezier(.23, 1, .32, 1);
+  }
+  .botao-tema:active { scale: .966; }
+  .botao-tema .astro {
+    /* Núcleo opaco: uma estrela não atravessa o disco durante a fusão. */
+    background: radial-gradient(closest-side, white 94%, transparent);
+    transition: transform var(--tema-deslize), box-shadow var(--tema-ceu);
+  }
+  .botao-tema :is(.dia, .nuvens) { transition: opacity var(--tema-ceu), transform var(--tema-deslize); }
+  .botao-tema[aria-pressed=true] .nuvens { transform: translate(-16%, 23%); }
+  .botao-tema .noite { transform-origin: right center; transition: transform var(--tema-deslize); }
+  .botao-tema[aria-pressed=false] .noite { transform: scale(1.12); }
+  .botao-tema::after { transition: box-shadow var(--tema-ceu); }
+  .botao-tema .sol { transition: opacity var(--tema-ceu); }
+  .botao-tema .lua { transition: opacity var(--tema-ceu), transform var(--tema-deslize); }
+
+  /* A mesma fase acompanha o fundo nos dois sentidos, mesmo ao inverter o clique. */
+  :root[data-tema] {
+    --tempo-tema: 0s;
+    --fase-tema: 0%;
+    --tema-limiar: 57%;
+    --tema-reforco: min(100%, var(--fase-tema) * 3, (100% - var(--fase-tema)) * 3);
+    transition: --fase-tema var(--tempo-tema), --tinta-tema var(--tempo-tema), background-color var(--tempo-tema);
+  }
+  :root[data-transicao-tema] { --tempo-tema: 700ms cubic-bezier(.35, .05, .28, 1); }
+  :root[data-tema=dark] { --fase-tema: 100%; }
+
+  /* Preto e branco se alternam sem passar por cinza na inversão de contraste. */
+  @supports (width: round(up, 1%, 100%)) {
+    :root[data-tema] {
+      --tema-virada: round(up, var(--fase-tema) - var(--tema-limiar), 100%);
+      --tema-contraste: color-mix(in srgb, black, white var(--tema-virada));
+      --tinta-tema: var(--tema-texto);
+      color: color-mix(in srgb, var(--tinta-tema), var(--tema-contraste) var(--tema-reforco));
+    }
+  }
+}
+
+/* Reduzir movimento preserva a transição das cores. Os astros trocam de opacidade no lugar. */
+@media (prefers-reduced-motion: reduce) and (forced-colors: none) {
+  .botao-tema:not([data-deslizar]) {
+    scale: none;
+    transition: none;
+  }
+  .botao-tema:not([data-deslizar]) .astro { display: contents; }
+  .botao-tema[aria-pressed]:not([data-deslizar]) img {
+    transform: none;
+    transition: opacity var(--tema-ceu);
+  }
+  .botao-tema:not([data-deslizar]) .astro img { inset: 10% auto auto 5%; width: 40%; height: 80%; }
+  .botao-tema:not([data-deslizar]) .astro .sol { left: 55%; }
+}

@@ -1,0 +1,16 @@
+Seletor de tema de Rian — créditos das imagens de origem
+
+Sol — SDO, AIA 171 Å, 2026-12-21 22:55:58 UTC. Disco recortado e recolorido.
+Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams.
+https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_0171.jpg
+
+Lua — CGI Moon Kit, NASA's Scientific Visualization Studio, Ernie Wright.
+LROC (NASA/GSFC/Arizona State University) e LOLA (NASA/GSFC/MIT).
+Projeção e iluminação próprias sobre lroc_color_2k.jpg e ldem_4.tif.
+https://svs.gsfc.nasa.gov/4720/
+
+Nuvens — NOAA, JetStream, Ten Basic Clouds, Cumulus.
+Recorte, dessaturação e composição em camadas.
+https://www.noaa.gov/sites/default/files/2022-05/Cumulus.jpg
+
+Os raios, a iluminação e o campo estelar são ilustrações. A composição não é um registro científico nem implica endosso das instituições.
